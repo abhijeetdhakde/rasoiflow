@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RasoiFlow — Restaurant Management & Automation</title>
+  <meta name="description" content="Free restaurant POS, Kitchen Display System, QR Menu ordering, Inventory, Staff shifts, Email automation, and Google Sheets cloud storage.">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23C84B21'/%3E%3Ctext x='32' y='44' font-family='Georgia,serif' font-size='38' font-weight='700' text-anchor='middle' fill='white'%3ER%3C/text%3E%3C/svg%3E">
+  <meta name="theme-color" content="#C84B21">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell" id="app-shell">
+    <!-- Sidebar overlay for mobile -->
+    <div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+
+    <!-- Sidebar Navigation -->
+    <aside class="sidebar" id="sidebar" aria-label="Primary Navigation">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">R</div>
+        <div class="brand-copy">
+          <div class="brand-name" id="sidebar-brand-name">RasoiFlow</div>
+          <div class="brand-sub">Sheets + Email OS</div>
+        </div>
+        <button class="icon-btn mobile-only" id="close-sidebar-btn" aria-label="Close navigation">✕</button>
+      </div>
+
+      <nav class="nav-scroll" id="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Floor & Kitchen</div>
+          <button class="nav-item active" data-view="pos" id="nav-pos">
+            <span class="nav-icon" aria-hidden="true">🧾</span>
+            <span>POS Billing</span>
+          </button>
+          <button class="nav-item" data-view="tables" id="nav-tables">
+            <span class="nav-icon" aria-hidden="true">🪑</span>
+            <span>Tables</span>
+            <span class="nav-badge" id="badge-occupied-tables">0</span>
+          </button>
+          <button class="nav-item" data-view="kds" id="nav-kds">
+            <span class="nav-icon" aria-hidden="true">🔥</span>
+            <span>Kitchen (KDS)</span>
+            <span class="nav-badge accent" id="badge-active-kds">0</span>
+          </button>
+          <button class="nav-item" data-view="qr" id="nav-qr">
+            <span class="nav-icon" aria-hidden="true">📱</span>
+            <span>QR Menu & Cards</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Operations</div>
+          <button class="nav-item" data-view="menu" id="nav-menu">
+            <span class="nav-icon" aria-hidden="true">🍛</span>
+            <span>Menu & Recipes</span>
+          </button>
+          <button class="nav-item" data-view="inventory" id="nav-inventory">
+            <span class="nav-icon" aria-hidden="true">📦</span>
+            <span>Inventory & POs</span>
+            <span class="nav-badge danger" id="badge-low-stock">0</span>
+          </button>
+          <button class="nav-item" data-view="staff" id="nav-staff">
+            <span class="nav-icon" aria-hidden="true">👥</span>
+            <span>Staff & Shifts</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Insights & Cloud</div>
+          <button class="nav-item" data-view="analytics" id="nav-analytics">
+            <span class="nav-icon" aria-hidden="true">📊</span>
+            <span>Analytics & EOD</span>
+          </button>
+          <button class="nav-item" data-view="automations" id="nav-automations">
+            <span class="nav-icon" aria-hidden="true">✉️</span>
+            <span>Email Automations</span>
+          </button>
+          <button class="nav-item" data-view="sheets" id="nav-sheets">
+            <span class="nav-icon" aria-hidden="true">🟩</span>
+            <span>Google Sheets Setup</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <label class="role-label" for="role-select">Active Role</label>
+        <select id="role-select" class="select-compact" aria-label="Switch active staff role">
+          <option value="Owner">Owner (Full Access)</option>
+          <option value="Manager">Manager</option>
+          <option value="Cashier">Cashier</option>
+          <option value="Waiter">Waiter</option>
+          <option value="Chef">Chef (Kitchen)</option>
+        </select>
+        <div class="sidebar-meta">
+          <span id="sidebar-quota">₹0 Free Stack</span>
+          <span id="sidebar-clock" class="tabular">--:--</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn mobile-only" id="open-sidebar-btn" aria-label="Open navigation">☰</button>
+          <div>
+            <h1 class="page-title" id="page-title">POS Billing</h1>
+            <p class="page-subtitle" id="page-subtitle">Tap dishes to build dine-in, takeaway, or delivery orders</p>
+          </div>
+        </div>
+        <div class="topbar-right">
+          <button class="status-pill" id="sheets-status-pill" title="Open Google Sheets sync settings">
+            <span class="status-dot local" id="sheets-status-dot"></span>
+            <span id="sheets-status-label">Local Demo Mode</span>
+          </button>
+          <button class="btn btn-secondary btn-sm hidden" id="sync-queue-btn" title="Flush pending offline updates to Google Sheets">
+            Sync <span id="sync-queue-count">0</span>
+          </button>
+          <button class="btn btn-primary btn-sm" id="quick-new-order-btn">+ New Order</button>
+        </div>
+      </header>
+
+      <main class="view-container" id="view-root" aria-live="polite"></main>
+    </div>
+  </div>
+
+  <!-- Modal Root -->
+  <div class="modal-backdrop hidden" id="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-dialog" id="modal-dialog"></div>
+  </div>
+
+  <!-- Toast Stack -->
+  <div class="toast-stack" id="toast-stack" aria-live="polite"></div>
+
+  <!-- Dedicated Print Area (Receipts, KOT, QR Cards) -->
+  <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>

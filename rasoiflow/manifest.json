@@ -1,0 +1,9 @@
+{
+  "name": "RasoiFlow — Restaurant Management & Automation",
+  "short_name": "RasoiFlow",
+  "description": "Free restaurant POS, Kitchen Display System, QR Menu, Inventory, Staff Shifts, and Google Sheets + Email Automation.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F7F4EF",
+  "theme_color": "#C84B21"
+}
